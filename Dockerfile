@@ -10,16 +10,22 @@ COPY package.json package-lock.json* ./
 RUN npm ci --frozen-lockfile
 
 
-# ── Stage 2: compile TypeScript ───────────────────────────────────────────────
+# ── Stage 2: compile TypeScript and run tests ─────────────────────────────
 FROM node:22-alpine AS builder
 
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
 COPY tsconfig.json ./
+COPY vitest.config.ts ./
 COPY src ./src
+COPY test ./test
 
 RUN npx tsc --build
+
+# Run unit tests
+RUN npm test -- --run
 
 
 # ── Stage 3: production runtime ───────────────────────────────────────────────

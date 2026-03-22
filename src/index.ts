@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { Client, GatewayIntentBits } from "discord.js";
-import { loadCommands, loadEvents } from "./lib/loader";
+import { loadCommands, loadEvents } from "./lib/loader.js";
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 

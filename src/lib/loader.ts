@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Client, Collection } from "discord.js";
-import { BotCommand } from "./types";
+import { BotCommand } from "./types.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export async function loadCommands(dir: string): Promise<Collection<string, BotCommand>> {
   const commands = new Collection<string, BotCommand>();
@@ -9,13 +13,13 @@ export async function loadCommands(dir: string): Promise<Collection<string, BotC
   
   // Read all files in the directory
   const commandFiles = fs.readdirSync(commandsPath).filter(file => 
-    file.endsWith(".ts") || file.endsWith(".js")
+    file.endsWith(".js")
   );
 
   for (const file of commandFiles) {
     const filePath = path.join(commandsPath, file);
     // Dynamically import the file
-    const commandModule = await import(filePath);
+    const commandModule = await import(pathToFileURL(filePath).href);
     
     // Support both 'export const ping' and 'export default'
     const command: BotCommand = commandModule.default || Object.values(commandModule)[0];
@@ -38,7 +42,7 @@ export async function loadEvents(client: Client, dir: string): Promise<void> {
 
   for (const file of eventFiles) {
     const filePath = path.join(eventsPath, file);
-    const event = await import(filePath).then(m => m.default || Object.values(m)[0]);
+    const event = await import(pathToFileURL(filePath).href).then(m => m.default || Object.values(m)[0]);
 
     if (event.once) {
       client.once(event.name, (...args) => event.execute(...args));

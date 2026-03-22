@@ -1,5 +1,5 @@
 import { SlashCommandBuilder } from "discord.js";
-import { BotCommand } from "../lib/types";
+import { BotCommand } from "../lib/types.js";
 
 export const ping: BotCommand = {
   data: new SlashCommandBuilder()
